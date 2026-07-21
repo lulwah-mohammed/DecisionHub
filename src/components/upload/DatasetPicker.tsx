@@ -6,9 +6,14 @@ export function DatasetPicker() {
   const loadDemoDataset = useDatasetStore((state) => state.loadDemoDataset)
 
   return (
-    <Button variant="outline" size="lg" className="gap-2" onClick={() => void loadDemoDataset()}>
+    <Button
+      variant="outline"
+      size="lg"
+      className="gap-2 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
+      onClick={() => void loadDemoDataset()}
+    >
       <Sparkles />
-      Try Demo Dataset
+      Explore Demo Dataset
     </Button>
   )
 }

@@ -14,7 +14,7 @@ const toneClass: Record<NonNullable<KpiCardProps['tone']>, string> = {
   default: 'text-foreground',
   positive: 'text-success',
   negative: 'text-destructive',
-  highlight: 'text-chart-highlight',
+  highlight: 'text-[#2e5f82]',
 }
 
 export function KpiCard({ label, value, sublabel, tone = 'default', icon: Icon }: KpiCardProps) {

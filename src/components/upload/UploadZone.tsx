@@ -29,8 +29,8 @@ export function UploadZone() {
       onDragLeave={() => setIsDragging(false)}
       onDrop={handleDrop}
       className={cn(
-        'flex w-full flex-col items-center gap-3 rounded-xl border border-dashed border-border px-8 py-8 text-center transition-colors',
-        isDragging ? 'border-ring bg-muted/50' : 'hover:border-muted-foreground/40',
+        'flex w-full flex-col items-center gap-3 rounded-xl border border-dashed border-border px-10 py-12 text-center transition-colors',
+        isDragging ? 'border-ring bg-primary/10' : 'hover:border-primary/40 hover:bg-primary/5',
       )}
     >
       <input
@@ -41,11 +41,15 @@ export function UploadZone() {
         className="hidden"
         onChange={(event) => handleFile(event.target.files?.[0])}
       />
-      <Button onClick={() => inputRef.current?.click()} size="lg" className="gap-2">
+      <Button
+        onClick={() => inputRef.current?.click()}
+        size="lg"
+        className="gap-2 transition-transform duration-150 hover:scale-[1.03] active:scale-[0.98]"
+      >
         <Upload />
-        Upload CSV
+        Upload Dataset
       </Button>
-      <p className="text-xs text-muted-foreground">or drag and drop a .csv file here</p>
+      <p className="text-sm text-muted-foreground">or drag and drop a .csv file here</p>
     </div>
   )
 }

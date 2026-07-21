@@ -1,50 +1,79 @@
-# Executive Sales Brief
+# DecisionHub
 
-**Live Demo:** [https://executive-sales-brief.vercel.app/](https://executive-sales-brief.vercel.app/)
+DecisionHub turns a raw sales CSV into an executive-ready commercial analysis: a business health score, prioritized decisions, deep commercial breakdowns, and a downloadable report, generated in seconds by a deterministic rules engine, not a language model.
 
-An executive decision support tool. Transform a raw sales CSV into an executive-ready business performance report in seconds.
+## The problem
 
-## What it does
+Commercial leaders are handed sales exports, not answers. Before anyone can act on a CSV, someone has to open it, build pivot tables, chase down margin trends, and translate the numbers into a recommendation. That process is slow, inconsistent between analysts, and easy to get wrong under time pressure.
 
-Upload a sales CSV (or load the bundled demo dataset) and the app will:
+## Why DecisionHub exists
 
-- Parse and validate the file, normalizing column names so it isn't locked to one specific export format
-- Generate an **Executive Brief**: a short set of plain-language findings (revenue concentration, margin trends, discount impact, and more) written from the data by a deterministic rule engine
-- Generate **Recommended Actions**: prioritized, actionable recommendations (High/Medium/Low) such as reviewing pricing, adjusting discount strategy, or focusing on high-margin categories
-- Calculate core KPIs: revenue, profit, margin, average order value, orders, units sold, and top/bottom performers by product, category, and region
-- Render five performance-trend charts covering revenue trends, regional performance, category profitability, and top products
-- Degrade gracefully when a dataset is missing optional data. If there's no Profit column, Sales can be derived from unit price and quantity, and every profit-dependent KPI, chart, insight, or recommendation shows a clear message instead of fabricated numbers. If there's no date column, monthly trend charts do the same.
+DecisionHub replaces that manual step with a fixed, transparent pipeline. Every score, alert, and recommendation is computed by a pure, auditable function of the dataset, the same input always produces the same output, and every recommendation can be expanded to show the exact numbers behind it. There is no model in the loop to second-guess, and no dashboard to interpret on your own; the platform states the finding and the action it implies.
 
-Executive findings and recommendations are generated using a deterministic business rules engine, ensuring consistent, explainable, and reproducible results without relying on AI models.
+## Core capabilities
 
-## Tech stack
+- **Business Health**: a 0–100 score built from four independently visible dimensions (Revenue Health, Profitability, Commercial Discipline, Regional Balance), with a plain-language status.
+- **Decision Center**: the day's business alerts alongside the top prioritized decisions, each with a business area, expected outcome, and an expandable breakdown of the numbers behind it.
+- **Commercial Analysis**: four focused modules, Product Portfolio (a BCG-style quadrant matrix), Pricing Analysis (discount-tier and margin breakdowns), Regional Performance (with drill-down into sub-category detail per region), and Segment & Logistics.
+- **Executive Reports**: a one-click, paginated PDF export of the full analysis, built from the same components rendered on screen.
+- **Graceful degradation**: when a dataset is missing optional columns (no Profit, a single region, no discounted rows), the affected feature is hidden or falls back to a simpler view instead of showing broken or fabricated numbers.
 
-- React 19, TypeScript, Vite
-- Tailwind CSS v4 with shadcn/ui components
-- Recharts for visualizations
-- PapaParse for CSV parsing
-- Zustand for state
+## Architecture
 
-## Getting started
+DecisionHub is a client-only single-page app; there is no backend. A CSV is parsed and normalized in the browser, held in a single Zustand store, and read directly by a layered analysis engine:
 
 ```
-npm install
-npm run dev
+groupBy.ts            → generic aggregation primitives (sum, group, margin, rank)
+kpis.ts / aggregations.ts → first-generation KPI and chart-data consumers
+insights.ts / recommendations.ts → rule engines (business alerts, prioritized decisions)
+health.ts / portfolio.ts / pricing.ts / regional.ts / segmentLogistics.ts → page-level analysis modules
 ```
 
-Open the printed local URL (typically `http://localhost:5173`) in a browser.
+Every layer builds on the one below it; nothing recomputes a grouping or a margin calculation that a lower layer already provides. UI components are thin: they call an analysis function, memoize the result against the loaded rows, and render.
 
-Other scripts:
+## Technology stack
+
+- **React 19** + **TypeScript** (strict mode) on **Vite**
+- **Tailwind CSS v4** with **shadcn/ui** components
+- **Recharts** for charts
+- **PapaParse** for CSV parsing
+- **Zustand** for state
+- **jsPDF** + **html2canvas-pro** for report export
+
+## Project structure
 
 ```
-npm run build     # type-check and build for production
-npm run preview   # serve the production build locally
-npm run lint      # run oxlint
+src/
+  components/
+    charts/      Recharts visualizations, each wrapped in a shared ChartCard
+    commercial/  The four Commercial Analysis modules and their shared recommendation block
+    kpi/         KPI card and grid layout
+    layout/      App shell: sidebar, top bar, page composition
+    overview/    Business Health card and Decision Center
+    reports/     Report document, PDF export, and the Reports page
+    states/      Empty, loading, and error screens
+    summary/     Executive brief and recommendation card
+    upload/      File upload and demo dataset picker
+    ui/          shadcn/ui primitives
+  lib/
+    analysis/    Every analysis function: aggregation, health, portfolio, pricing, regional, insights, recommendations
+    csv/         Parsing, schema, and column-mapping logic
+    utils/       Formatters and shared helpers
+  store/         Zustand dataset store
+  types/         Shared TypeScript types
+public/
+  sample-data/   Bundled demo CSV
 ```
 
-## CSV format
+## How it works
 
-The parser looks for columns by name (case-insensitive, underscores and hyphens are normalized to spaces) and accepts common aliases:
+1. Upload a CSV, or load the bundled demo dataset.
+2. The parser normalizes column names (case, spacing, common aliases) and maps them to a fixed set of recognized fields. A Sales/Revenue column is the only hard requirement, and if it's absent, Sales is calculated instead from a unit price column times quantity. Every other field, including Profit, Region, Category, Discount, Order Date, and Product, is optional; features that depend on a missing field degrade gracefully rather than showing broken output. Unrecognized columns are ignored.
+3. The Overview page renders the Business Health score, Decision Center, and the core KPI and chart brief.
+4. The Commercial Analysis page lets you go deeper into products, pricing, regions, and logistics.
+5. The Reports page assembles everything into one document and exports it as a PDF, with page breaks placed so no card, chart, or table is ever cut in half.
+
+### Recognized CSV columns
 
 | Field | Required | Recognized column names |
 |---|---|---|
@@ -52,58 +81,54 @@ The parser looks for columns by name (case-insensitive, underscores and hyphens 
 | Profit | No | `profit` |
 | Quantity | No | `quantity`, `qty`, `units`, `units sold` |
 | Unit Price | No | `unit price`, `price unit`, `price` |
+| Discount | No | `discount` |
+| Region | No | `region` |
 | Category | No | `category` |
 | Sub-Category | No | `sub-category`, `subcategory` |
-| Product | No | `product name`, `product`, `item`, `sku` |
-| Region | No | `region` |
+| Segment | No | `segment`, `customer segment` |
+| Ship Mode | No | `ship mode`, `shipping mode` |
+| Country / City / State / Postal Code | No | `country`, `city`, `state`, `postal code` / `zip` |
+| Product | No | `product`, `product name`, `item`, `sku` |
 | Order Date | No | `order date`, `date` |
-| Discount | No | `discount` |
 
-\* If there's no Sales/Revenue column, it's calculated from Unit Price × Quantity when both are present.
+\* If there's no Sales/Revenue column, it's calculated from Unit Price × Quantity when both are present. Column matching is case-insensitive and ignores underscores/hyphens, so `Sub_Category` and `sub-category` both resolve correctly. Everything else in the file is ignored.
 
-Everything else in the file is ignored. There's no dependency on any one dataset's exact schema.
+## Screenshots
 
-## Dashboard layout
+<!-- Add screenshots of the Overview page, a Commercial Analysis module, and the exported report here. -->
 
-The dashboard renders in this order, so the narrative comes first and the supporting data follows:
+| Overview | Commercial Analysis | Reports |
+|---|---|---|
+| _add screenshot_ | _add screenshot_ | _add screenshot_ |
 
-1. **Executive Brief** — generated findings about the loaded dataset
-2. **Recommended Actions** — prioritized, actionable recommendations
-3. **Business Performance Overview** — core KPI cards
-4. **Top & Bottom Performers** — leading and lagging product, category, and region
-5. **Performance Trends** — the five charts
-
-## Project structure
+## Installation
 
 ```
-src/
-  components/
-    charts/     Recharts visualizations, each wrapped in a shared ChartCard
-    kpi/        KPI cards and grid layout
-    layout/     App shell, top bar, dashboard composition
-    states/     Empty, loading, and error screens
-    summary/    Executive Brief and Recommended Actions sections
-    upload/     File upload and demo dataset picker
-    ui/         shadcn/ui primitives
-  lib/
-    analysis/   KPI calculations, aggregations, insights, and recommendation engines
-    csv/        Parsing, schema, and column-mapping logic
-    utils/      Formatters and shared helpers
-  store/        Zustand dataset store
-  types/        Shared TypeScript types
-public/
-  sample-data/  Bundled demo CSV (Superstore sample)
+npm install
 ```
 
-## Design
+## Running locally
 
-The visual identity uses a deep indigo primary (`#22235F`) for buttons, the logo, and primary chart series; pink (`#EB68A0`) for the headline profit figures (Total Profit, Profit Margin, Top Region) and as a chart accent; and purple (`#7A4D9F`) alternating with pink in the category profitability chart. A light mint tint (`#A8DACD`) underlies neutral surfaces such as borders and secondary badges. Cards and buttons are sharp-edged rather than rounded. Defined as CSS custom properties in `src/index.css`.
+```
+npm run dev
+```
 
-## Why this project?
+Open the printed local URL (typically `http://localhost:5173`).
 
-Business leaders often receive large CSV exports that require manual analysis before meaningful decisions can be made. Executive Sales Brief reduces this effort by automatically converting raw sales data into business metrics, executive findings, and actionable recommendations.
+## Building
 
-## Notes
+```
+npm run build     # type-check and build for production
+npm run preview   # serve the production build locally
+npm run lint      # run oxlint
+```
 
-- `lib/analysis/insights.ts` and `lib/analysis/recommendations.ts` contain the rule engines behind the Executive Brief and Recommended Actions sections. Both are pure functions of the loaded rows, no hardcoded text.
-- There is no dark mode toggle in the UI. The color tokens for a dark theme exist in `src/index.css` but aren't currently reachable from the app.
+## Future improvements
+
+- Configurable column mapping for datasets that use a materially different schema
+- Saved/comparable analyses across multiple uploaded periods
+- A dark mode toggle (the color tokens already exist in `src/index.css`, but nothing in the UI switches them on)
+
+## License
+
+MIT

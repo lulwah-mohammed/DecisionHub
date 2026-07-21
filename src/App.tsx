@@ -1,7 +1,7 @@
 import { EmptyState } from '@/components/states/EmptyState'
 import { LoadingState } from '@/components/states/LoadingState'
 import { ErrorState } from '@/components/states/ErrorState'
-import { Dashboard } from '@/components/layout/Dashboard'
+import { PlatformShell } from '@/components/layout/PlatformShell'
 import { useDatasetStore } from '@/store/useDatasetStore'
 
 function App() {
@@ -15,7 +15,7 @@ function App() {
     case 'error':
       return <ErrorState />
     case 'loaded':
-      return <Dashboard rows={rows} datasetName={datasetName ?? 'Dataset'} />
+      return <PlatformShell rows={rows} datasetName={datasetName ?? 'Dataset'} />
     default:
       return <EmptyState />
   }

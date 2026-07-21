@@ -1,10 +1,10 @@
 {
-  "name": "executive-sales-brief",
-  "description": "An executive decision support tool that transforms raw sales CSV exports into a business performance report, with KPIs, charts, and rule-based executive findings and recommendations.",
+  "name": "decisionhub",
+  "description": "DecisionHub turns a sales CSV into a Business Health score, prioritized decisions, deep commercial analysis, and an exportable executive report.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lulwah-mohammed/executive-sales-brief.git"
+    "url": "https://github.com/lulwah-mohammed/decisionhub.git"
   },
   "private": true,
   "version": "0.0.0",
@@ -21,6 +21,8 @@
     "@tailwindcss/vite": "^4.3.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "html2canvas-pro": "^2.2.4",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.24.0",
     "papaparse": "^5.5.4",
     "react": "^19.2.7",

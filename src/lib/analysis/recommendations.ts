@@ -5,11 +5,21 @@ import { formatNumber, formatPercent } from '@/lib/utils/formatters'
 
 export type RecommendationPriority = 'high' | 'medium' | 'low'
 
+export type BusinessArea = 'Pricing Analysis' | 'Regional Performance' | 'Product Portfolio' | 'Segment & Logistics'
+
+export interface RecommendationExplainItem {
+  label: string
+  value: string
+}
+
 export interface Recommendation {
   id: string
   priority: RecommendationPriority
   title: string
   detail: string
+  businessArea: BusinessArea
+  expectedOutcome: string
+  explain: RecommendationExplainItem[]
 }
 
 const MARGIN_GAP_THRESHOLD = 3
@@ -46,6 +56,13 @@ function discountRecommendation(rows: SalesRecord[]): Recommendation | null {
     detail: breakEven
       ? `Margin turns negative once discounts reach ${breakEven.tier}%. Full-price orders run a ${formatPercent(fullPriceMargin)} margin versus ${formatPercent(discountedMargin)} on discounted orders.`
       : `Discounted orders run a ${formatPercent(discountedMargin)} margin versus ${formatPercent(fullPriceMargin)} on full-price orders.`,
+    businessArea: 'Pricing Analysis',
+    expectedOutcome: 'Protect commercial margins from discount erosion',
+    explain: [
+      { label: 'Full-Price Margin', value: formatPercent(fullPriceMargin) },
+      { label: 'Discounted Margin', value: formatPercent(discountedMargin) },
+      { label: 'Gap', value: `${(fullPriceMargin - discountedMargin).toFixed(1)}pp` },
+    ],
   }
 }
 
@@ -63,6 +80,9 @@ function pricingReviewRecommendation(rows: SalesRecord[]): Recommendation | null
     priority: 'high',
     title: `Review pricing for ${worst.name}`,
     detail: `${worst.name} runs a ${formatPercent(worst.value)} margin, the weakest of any product line. Reassess pricing, cost, or discount policy for this line.`,
+    businessArea: 'Pricing Analysis',
+    expectedOutcome: 'Improve profitability of the affected product line',
+    explain: [{ label: `${worst.name} Margin`, value: formatPercent(worst.value) }],
   }
 }
 
@@ -81,6 +101,13 @@ function investigateRegionRecommendation(rows: SalesRecord[]): Recommendation | 
     priority: worst.value < 0 ? 'high' : 'medium',
     title: `Investigate the ${worst.name} region`,
     detail: `${worst.name} converts sales to profit at ${formatPercent(worst.value)}, well below the ${formatPercent(overall)} company average. Review pricing, discounting, and cost drivers specific to this region.`,
+    businessArea: 'Regional Performance',
+    expectedOutcome: 'Close the regional profitability gap',
+    explain: [
+      { label: 'Company Margin', value: formatPercent(overall) },
+      { label: `${worst.name} Margin`, value: formatPercent(worst.value) },
+      { label: 'Difference', value: `${(worst.value - overall).toFixed(1)}pp` },
+    ],
   }
 }
 
@@ -96,6 +123,9 @@ function prioritizeCategoryRecommendation(rows: SalesRecord[]): Recommendation |
     priority: 'medium',
     title: `Prioritize ${best.name}`,
     detail: `${best.name} converts at a ${formatPercent(best.value)} margin, the strongest of any category. Prioritize inventory and sales focus here to grow high-margin revenue.`,
+    businessArea: 'Product Portfolio',
+    expectedOutcome: 'Increase return on commercial investment',
+    explain: [{ label: `${best.name} Margin`, value: formatPercent(best.value) }],
   }
 }
 
@@ -123,6 +153,12 @@ function marketingInvestmentRecommendation(rows: SalesRecord[]): Recommendation 
     priority: 'medium',
     title: `Focus marketing investment on ${best.name}`,
     detail: `${best.name} converts at a strong ${formatPercent(best.margin)} margin but makes up only ${formatPercent(best.share * 100)} of revenue. Additional marketing spend here has room to grow high-margin sales.`,
+    businessArea: 'Product Portfolio',
+    expectedOutcome: 'Grow high-margin revenue contribution',
+    explain: [
+      { label: `${best.name} Margin`, value: formatPercent(best.margin) },
+      { label: 'Revenue Share', value: formatPercent(best.share * 100) },
+    ],
   }
 }
 
@@ -138,6 +174,9 @@ function increaseInventoryRecommendation(rows: SalesRecord[]): Recommendation | 
       priority: 'low',
       title: `Increase inventory for ${topByQuantity.name}`,
       detail: `${topByQuantity.name} is the highest-demand product line by units sold (${formatNumber(topByQuantity.value)} units). Ensure stock levels can meet demand.`,
+      businessArea: 'Segment & Logistics',
+      expectedOutcome: 'Protect availability of a high-demand line',
+      explain: [{ label: 'Units Sold', value: formatNumber(topByQuantity.value) }],
     }
   }
 
@@ -150,6 +189,12 @@ function increaseInventoryRecommendation(rows: SalesRecord[]): Recommendation | 
     priority: 'low',
     title: `Increase inventory for ${topByQuantity.name}`,
     detail: `${topByQuantity.name} is the highest-demand product line by units sold (${formatNumber(topByQuantity.value)} units) and runs a ${formatPercent(margin)} margin. Ensure stock levels can meet demand.`,
+    businessArea: 'Segment & Logistics',
+    expectedOutcome: 'Protect availability of a high-demand line',
+    explain: [
+      { label: 'Units Sold', value: formatNumber(topByQuantity.value) },
+      { label: 'Margin', value: formatPercent(margin) },
+    ],
   }
 }
 
