@@ -133,7 +133,3 @@ DecisionHub is the evolution of my earlier **Executive Sales Brief** project.
 The original project focused on executive sales reporting by transforming sales datasets into executive summaries, KPIs, visual dashboards, and business recommendations.
 
 That analytics engine now serves as the **Performance Brief** module within DecisionHub, while the platform has expanded into a complete Commercial Decision Intelligence solution featuring Business Health scoring, the Decision Center, Commercial Analysis modules, explainable recommendations, flexible CSV ingestion, graceful degradation, and executive-ready PDF reporting.
-
-## License
-
-MIT
