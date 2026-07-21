@@ -2,6 +2,10 @@
 
 DecisionHub turns a raw sales CSV into an executive-ready commercial analysis: a business health score, prioritized decisions, deep commercial breakdowns, and a downloadable report, generated in seconds by a deterministic rules engine, not a language model.
 
+## Live Demo
+
+https://decisionhub0.vercel.app/
+
 ## The problem
 
 Commercial leaders are handed sales exports, not answers. Before anyone can act on a CSV, someone has to open it, build pivot tables, chase down margin trends, and translate the numbers into a recommendation. That process is slow, inconsistent between analysts, and easy to get wrong under time pressure.
@@ -93,13 +97,6 @@ public/
 
 \* If there's no Sales/Revenue column, it's calculated from Unit Price × Quantity when both are present. Column matching is case-insensitive and ignores underscores/hyphens, so `Sub_Category` and `sub-category` both resolve correctly. Everything else in the file is ignored.
 
-## Screenshots
-
-<!-- Add screenshots of the Overview page, a Commercial Analysis module, and the exported report here. -->
-
-| Overview | Commercial Analysis | Reports |
-|---|---|---|
-| _add screenshot_ | _add screenshot_ | _add screenshot_ |
 
 ## Installation
 
@@ -113,7 +110,7 @@ npm install
 npm run dev
 ```
 
-Open the printed local URL (typically `http://localhost:5173`).
+Open the printed local URL 
 
 ## Building
 
@@ -128,6 +125,14 @@ npm run lint      # run oxlint
 - Configurable column mapping for datasets that use a materially different schema
 - Saved/comparable analyses across multiple uploaded periods
 - A dark mode toggle (the color tokens already exist in `src/index.css`, but nothing in the UI switches them on)
+
+## Project Evolution
+
+DecisionHub is the evolution of my earlier **Executive Sales Brief** project.
+
+The original project focused on executive sales reporting by transforming sales datasets into executive summaries, KPIs, visual dashboards, and business recommendations.
+
+That analytics engine now serves as the **Performance Brief** module within DecisionHub, while the platform has expanded into a complete Commercial Decision Intelligence solution featuring Business Health scoring, the Decision Center, Commercial Analysis modules, explainable recommendations, flexible CSV ingestion, graceful degradation, and executive-ready PDF reporting.
 
 ## License
 
